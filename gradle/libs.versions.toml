@@ -1,0 +1,18 @@
+[versions]
+java = "21"
+springBoot = "4.1.2"
+querydsl = "7.7"
+# Querydsl declares these annotations as provided; same version, compile classpath only.
+jetbrainsAnnotations = "26.1.0"
+spotless = "8.10.4"
+googleJavaFormat = "1.36.1"
+checkstyle = "14.3.0"
+
+[libraries]
+querydsl-jpa = { module = "io.github.openfeign.querydsl:querydsl-jpa", version.ref = "querydsl" }
+querydsl-apt = { module = "io.github.openfeign.querydsl:querydsl-apt", version.ref = "querydsl" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrainsAnnotations" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+needs_check=false
+needs_json_check=false
+while IFS= read -r -d '' path; do
+  case "$path" in
+    docs/verification/*.[jJ][sS][oO][nN]) needs_json_check=true ;;
+    src/*|scripts/*|config/*|gradle/*|*.gradle|gradle.properties|*.lockfile|gradlew*|.java-version|.env.example|.env.versions|compose.yml|.editorconfig|.gitattributes|.gitignore|.githooks/*|.github/workflows/*|.vscode/*)
+      needs_check=true
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMRDT -z)
+
+if [[ "$needs_check" != true && "$needs_json_check" != true ]]; then
+  exit 0
+fi
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+run_check() {
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      local distro=${OTT_WSL_DISTRO:-Ubuntu-24.04}
+      local windows_root
+      windows_root=$(cygpath -w "$repo_root")
+      MSYS_NO_PATHCONV=1 wsl.exe --distribution "$distro" --cd "$windows_root" --exec "$@"
+      ;;
+    *) "$@" ;;
+  esac
+}
+
+if [[ "$needs_json_check" == true ]]; then
+  run_check python3 scripts/check_loadtest_results.py --staged
+fi
+if [[ "$needs_check" == true ]]; then
+  echo '커밋 전 빠른 검사: 포맷·코드 규칙·단위 테스트 (DB 실행 없음)'
+  run_check bash scripts/check.sh --quick
+fi

@@ -1,0 +1,37 @@
+# 2026-10-30T09:32:00Z, commit 4777206, mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7
+status	COUNT(*)
+ARCHIVED	250
+DRAFT	250
+PUBLISHED	4500
+links
+10001
+
+## home
+SELECT w.id, w.title, w.poster_key, w.kind FROM works w WHERE w.status = 'PUBLISHED' ORDER BY w.release_date DESC, w.id DESC LIMIT 0, 21
+EXPLAIN: -> Limit: 21 row(s)  (cost=318 rows=21) (actual time=0.0776..0.0804 rows=21 loops=1)
+    -> Index lookup on w using ix_works_catalog (status='PUBLISHED')  (cost=318 rows=2451) (actual time=0.0772..0.0792 rows=21 loops=1)
+
+
+## genre
+SELECT w.id, w.title, w.poster_key, w.kind FROM works w WHERE w.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM work_genres wg WHERE wg.work_id = w.id AND wg.genre_id = 7) ORDER BY w.release_date DESC, w.id DESC LIMIT 0, 21
+EXPLAIN: -> Limit: 21 row(s)  (actual time=1.08..1.08 rows=21 loops=1)
+    -> Sort: w.release_date DESC, w.id DESC, limit input to 21 row(s) per chunk  (actual time=1.08..1.08 rows=21 loops=1)
+        -> Stream results  (cost=219 rows=243) (actual time=0.0372..1.01 rows=443 loops=1)
+            -> Nested loop inner join  (cost=219 rows=243) (actual time=0.0342..0.904 rows=443 loops=1)
+                -> Covering index lookup on wg using ix_work_genres_genre (genre_id=7)  (cost=49.3 rows=486) (actual time=0.0225..0.0741 rows=486 loops=1)
+                -> Filter: (w.`status` = 'PUBLISHED')  (cost=0.25 rows=0.5) (actual time=0.00153..0.00159 rows=0.912 loops=486)
+                    -> Single-row index lookup on w using PRIMARY (id=wg.work_id)  (cost=0.25 rows=1) (actual time=0.0014..0.00142 rows=1 loops=486)
+
+
+## search
+SELECT w.id, w.title, w.poster_key, w.kind FROM works w WHERE w.status = 'PUBLISHED' AND w.title LIKE '%달%' ESCAPE '!' ORDER BY w.release_date DESC, w.id DESC LIMIT 0, 21
+EXPLAIN: -> Limit: 21 row(s)  (cost=100 rows=21) (actual time=0.12..0.559 rows=21 loops=1)
+    -> Filter: (w.title like '%달%' escape '!')  (cost=100 rows=272) (actual time=0.12..0.558 rows=21 loops=1)
+        -> Index lookup on w using ix_works_catalog (status='PUBLISHED')  (cost=100 rows=2451) (actual time=0.11..0.524 rows=378 loops=1)
+
+
+## home_last_page
+SELECT w.id, w.title, w.poster_key, w.kind FROM works w WHERE w.status = 'PUBLISHED' ORDER BY w.release_date DESC, w.id DESC LIMIT 4480, 21
+EXPLAIN: -> Limit/Offset: 21/4480 row(s)  (cost=318 rows=0) (actual time=3.71..3.71 rows=20 loops=1)
+    -> Index lookup on w using ix_works_catalog (status='PUBLISHED')  (cost=318 rows=2451) (actual time=0.0789..3.61 rows=4500 loops=1)
+

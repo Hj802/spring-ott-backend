@@ -1,0 +1,142 @@
+plugins {
+  id 'java'
+  id 'checkstyle'
+  alias(libs.plugins.spring.boot)
+  alias(libs.plugins.spotless)
+}
+
+group = 'com.hj802'
+version = '0.1.0-SNAPSHOT'
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(libs.versions.java.get())
+  }
+}
+
+repositories {
+  mavenCentral()
+}
+
+sourceSets {
+  integrationTest {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+  }
+}
+
+configurations {
+  integrationTestImplementation.extendsFrom testImplementation
+  integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+  integrationTestAnnotationProcessor.extendsFrom annotationProcessor
+}
+
+dependencies {
+  implementation platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}")
+  annotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}")
+
+  implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+  implementation 'org.springframework.boot:spring-boot-starter-validation'
+  implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+  implementation 'org.springframework.boot:spring-boot-starter-security'
+  implementation 'org.springframework.boot:spring-boot-starter-flyway'
+  implementation 'org.flywaydb:flyway-mysql'
+  implementation 'org.springframework.boot:spring-boot-starter-actuator'
+  implementation 'org.springframework.boot:spring-boot-starter-cache'
+  implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+  implementation libs.querydsl.jpa
+  compileOnly libs.jetbrains.annotations
+  runtimeOnly 'com.mysql:mysql-connector-j'
+  runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+  annotationProcessor(variantOf(libs.querydsl.apt) { classifier('jpa') })
+  annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+  annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+  annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+  testImplementation 'org.springframework.boot:spring-boot-starter-test'
+  testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+  testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+  integrationTestImplementation 'org.springframework.boot:spring-boot-testcontainers'
+  integrationTestImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+  integrationTestImplementation 'org.testcontainers:testcontainers-mysql'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+  options.encoding = 'UTF-8'
+  options.compilerArgs += ['-parameters', '-proc:full', '-Xlint:all,-processing', '-Werror']
+}
+
+tasks.withType(Test).configureEach {
+  useJUnitPlatform()
+  maxHeapSize = '512m'
+  systemProperty 'user.timezone', 'UTC'
+  testLogging {
+    events 'failed', 'skipped'
+    exceptionFormat = 'full'
+  }
+}
+
+tasks.register('integrationTest', Test) {
+  description = 'Runs real MySQL migration, JPA, Querydsl and HTTP security checks (Docker required).'
+  group = 'verification'
+  testClassesDirs = sourceSets.integrationTest.output.classesDirs
+  classpath = sourceSets.integrationTest.runtimeClasspath
+  systemProperty 'project.root', projectDir.absolutePath
+  shouldRunAfter tasks.test
+}
+
+tasks.named('check') {
+  dependsOn tasks.integrationTest
+}
+
+tasks.register('format') {
+  description = 'Formats Java sources and shared project configuration.'
+  group = 'formatting'
+  dependsOn tasks.spotlessApply
+}
+
+tasks.register('quickCheck') {
+  description = 'Checks formatting, static rules and unit tests without starting Docker.'
+  group = 'verification'
+  dependsOn tasks.spotlessCheck, tasks.checkstyleMain, tasks.checkstyleTest,
+      tasks.checkstyleIntegrationTest, tasks.test
+}
+
+checkstyle {
+  toolVersion = libs.versions.checkstyle.get()
+  configFile = file('config/checkstyle/checkstyle.xml')
+  maxWarnings = 0
+}
+
+spotless {
+  java {
+    target 'src/**/*.java'
+    googleJavaFormat(libs.versions.googleJavaFormat.get())
+    removeUnusedImports()
+    trimTrailingWhitespace()
+    endWithNewline()
+  }
+  format('projectFiles') {
+    target '*.gradle', '*.properties', '*.yml', '*.yaml', '.editorconfig', '.gitattributes',
+        '.gitignore', '.java-version', '.env.example', '.env.versions', 'gradle/*.toml',
+        'config/**/*.xml', 'scripts/*.sh', '.githooks/*', '.github/**/*.yml',
+        '.vscode/*.json', 'src/**/*.yml'
+    trimTrailingWhitespace()
+    endWithNewline()
+  }
+}
+
+dependencyLocking {
+  lockAllConfigurations()
+}
+
+tasks.named('bootJar') {
+  archiveFileName = 'ott-spring.jar'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+  preserveFileTimestamps = false
+  reproducibleFileOrder = true
+}

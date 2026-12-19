@@ -1,0 +1,16 @@
+commit: 9000d37d991c93c1ca75745b5b6c527ab636f242 (uncommitted files: 13)
+date: 2026-10-30T11:09:21Z
+queries: home genre | rates: 2000 | repetitions: 1 | duration: 150s
+warm-up: 200/s for 15s | JAVA_OPTS: -Xms1g -Xmx1g
+DB_POOL_SIZE: 10 (application.yml default)
+cache modes: redis | WORK_LIST_CACHE_TTL: 60s (application.yml default)
+redis image: redis:8.2.11@sha256:99ffb973380cc2f47bca06bd094f7f8c7138a0879a63cb8939896a22b7a65bba (mem 256m, same options as compose.yml)
+mysql image: mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7 (mem 1g, same options as compose.yml)
+cpu: 12 logical cores,  AMD Ryzen 5 5600 6-Core Processor
+memory: 7.7Gi
+kernel: 6.18.54.1-microsoft-standard-WSL2
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+k6 v2.3.0 (commit/e088784614, go1.26.8, linux/amd64)
+docker: 29.1.3
+server and k6 run on the same machine

@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "개발 서버",
+      "type": "process",
+      "command": "./scripts/dev.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "포맷 정리",
+      "type": "process",
+      "command": "./gradlew",
+      "args": ["format"],
+      "problemMatcher": []
+    },
+    {
+      "label": "빠른 검사",
+      "type": "process",
+      "command": "./scripts/check.sh",
+      "args": ["--quick"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "전체 검사",
+      "type": "process",
+      "command": "./scripts/check.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "빌드",
+      "type": "process",
+      "command": "./gradlew",
+      "args": ["bootJar"],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

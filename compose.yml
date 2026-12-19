@@ -1,0 +1,45 @@
+name: ott-spring
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:?Run scripts/infra.sh to load .env.versions}
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Copy .env.example to .env}
+      MYSQL_USER: ${DB_USERNAME:?Copy .env.example to .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Copy .env.example to .env}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -D $$MYSQL_DATABASE -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    profiles: ["cache"]
+    image: ${REDIS_IMAGE:?Run scripts/infra.sh to load .env.versions}
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis-data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  mysql-data:
+  redis-data:
