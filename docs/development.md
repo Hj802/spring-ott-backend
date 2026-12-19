@@ -99,7 +99,7 @@ java -jar build/libs/ott-spring.jar --spring.profiles.active=local
 
 현재 [일반 캐시 테스트 6개](../src/integrationTest/java/com/hj802/ott/catalog/WorkListCacheIntegrationTest.java)와 [장애·복구 테스트 1개](../src/integrationTest/java/com/hj802/ott/catalog/WorkListCacheFallbackIntegrationTest.java)는 서로 다른 Redis 컨테이너를 사용합니다. 첫 조회가 끝나면 [공통 검증 코드](../src/integrationTest/java/com/hj802/ott/catalog/WorkListCacheTestSupport.java)가 Redis 키 생성을 기다린 뒤 재조회 시 SQL 실행과 DB 연결 획득이 모두 0회인지 확인합니다. 장애 테스트는 Redis 응답 중단 중 MySQL 조회와 재개 후 새 키의 캐시 적중을 검사합니다.
 
-변경 후 반복 검증은 **기존 WSL2 환경에서 진행 예정**입니다. Docker를 실행하고 JDK 21과 Python 3.11 이상을 준비한 뒤 프로젝트 루트에서 실행합니다.
+[첫 CI 실행](https://github.com/Hj802/spring-ott-backend/actions/runs/50513836308)에서는 목록 캐시 테스트 6개와 장애·복구 테스트 1개가 모두 통과했습니다. 20회 반복 검증은 **기존 WSL2 환경에서 진행 예정**입니다. Docker를 실행하고 JDK 21과 Python 3.11 이상을 준비한 뒤 프로젝트 루트에서 실행합니다.
 
 ```bash
 ./scripts/check_redis_cache.sh      # 1회

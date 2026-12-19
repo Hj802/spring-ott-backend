@@ -92,9 +92,9 @@ flowchart LR
 
 비공개로 개발한 프로젝트에서 개인 환경 정보와 측정 파일의 로그인 세션을 제거해 공개용으로 정리했습니다. 원본 Git 이력은 포함하지 않았습니다. [검증 기록](docs/README.md)에는 각 실험의 조건과 결과를 남겼습니다.
 
-Testcontainers로 MySQL과 Redis를 실행해 인증·권한, 조회 쿼리 수, 캐시 장애, 동시 저장을 검증합니다. [관리자 API를 구현한 시점](docs/verification/007-admin-works-genres.md)에 통합 테스트 **170개**가 통과했습니다.
+[첫 GitHub Actions 실행](https://github.com/Hj802/spring-ott-backend/actions/runs/50513836308)에서 통합 테스트 **170개가 모두 통과**했습니다. 실패·오류·건너뜀은 0건입니다. Testcontainers로 MySQL과 Redis를 실행했으며, 목록 캐시 테스트 6개와 분리한 [장애·복구 테스트](src/integrationTest/java/com/hj802/ott/catalog/WorkListCacheFallbackIntegrationTest.java) 1개가 포함됩니다.
 
-이후 [Redis 장애·복구 테스트](src/integrationTest/java/com/hj802/ott/catalog/WorkListCacheFallbackIntegrationTest.java)를 분리하고 부하 테스트의 예열 설정을 수정했습니다. [Redis 반복 검사](docs/development.md#redis-통합-테스트-반복-실행)와 [성능 재측정](loadtest/README.md)은 기존 WSL2 환경에서 진행할 예정입니다. 기존 실험의 예열 설정은 초당 200건이었으나 실제 예열 요청률은 확인할 수 없습니다.
+**추가 검증 예정** — 기존 WSL2 환경에서 [Redis 테스트 20회 반복](docs/development.md#redis-통합-테스트-반복-실행)과 [예열 설정 수정 후 성능 재측정](loadtest/README.md)을 진행할 예정입니다. 위 성능 수치는 기존 측정값입니다. 당시 예열 설정은 초당 200건이었으나 실제 예열 요청률은 확인할 수 없습니다.
 
 [GitHub Actions 워크플로](.github/workflows/ci.yml)는 PR과 `main` 푸시 시 포맷·정적 검사, 통합 테스트, 애플리케이션 빌드를 수행하도록 구성했습니다. k6 부하 테스트는 별도로 실행합니다.
 
